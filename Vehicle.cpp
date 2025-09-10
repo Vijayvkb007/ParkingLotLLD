@@ -4,6 +4,7 @@
 #include <vector>
 #include <map>
 #include <ctime>
+#include <windows.h>
 
 // enum
 enum class VSize
@@ -228,12 +229,12 @@ private:
 public:
     ParkingManager()
     {
-        // by default 3 for each
-        availableSpots[VSize::MEDIUM] = std::vector<ParkingSpot *>(3);
-        int i = 0;
-        for (auto u : availableSpots[VSize::MEDIUM])
+        // Initialize 3 spots for each size
+        for (int i = 0; i < 3; ++i)
         {
-            u = new Regular(i++);
+            availableSpots[VSize::SMALL].push_back(new Compact(i));
+            availableSpots[VSize::MEDIUM].push_back(new Regular(i + 3));
+            availableSpots[VSize::LARGE].push_back(new Oversize(i + 6));
         }
     }
     ParkingSpot *findSpot()
@@ -256,6 +257,22 @@ public:
         spot->vacate();
         availableSpots[vehicle->getSize()].push_back(spot);
     }
+    // ~ParkingManager()
+    // {
+    //     for (auto &avail : availableSpots)
+    //     {
+    //         for (auto &spot : avail.second)
+    //         {
+    //             delete spot;
+    //         }
+    //     }
+
+    //     for (auto const &pair : vehicleToSpotList)
+    //     {
+    //         delete pair.second;
+    //         vehicleToSpotList.erase(pair.first);
+    //     }
+    // }
 };
 
 // Ticket
@@ -395,7 +412,8 @@ public:
     }
     void leaveVehicle(Ticket *ticket)
     {
-        int fare = fareCalc.calculateFare(*ticket);
+        // int fare = fareCalc.calculateFare(*ticket);
+        std::cout << "Pair $100" << std::endl;
         pManager.unparkVehicle((*ticket).vehicle);
         return;
     }
@@ -409,12 +427,16 @@ int main()
 
     ParkingLot PLOT(pManager, fareCalc);
     Vehicle *car = new Car("12345");
-    // Ticket *ticket = PLOT.enterVehicle(car);
-    // std::cout << ticket->getId() << std::endl;
-
+    Ticket *ticket = PLOT.enterVehicle(car);
+    std::cout << ticket->getId() << std::endl;
+    Sleep(2500);
+    std::cout << ticket->calculateDuration() << std::endl;
+    PLOT.leaveVehicle(ticket);
     std::cout << car->getLicensePlate() << std::endl;
 
-    // delete ticket;
+    for (auto &strat : strategy)
+        delete strat;
+    delete ticket;
     delete car;
     return 0;
 }
